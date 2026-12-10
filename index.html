@@ -166,38 +166,83 @@ If you're hiring, let's connect. I promise I won't let you down. 🙌
     </article>
   </main>
 
+  <script src="https://player.vimeo.com/api/player.js"></script>
   <script>
     // Link-preview bots (Slackbot etc.) don't run JS, so they only ever see the meta tags.
-    var VIDEO = "dQw4w9WgXcQ";
-    var player, unmuted = false;
+    var VIMEO_ID = "714785167";          // no ads on Vimeo
+    var YT_ID = "dQw4w9WgXcQ";           // fallback if the Vimeo upload ever disappears
+    var RICK = "https://www.youtube.com/watch?v=" + YT_ID;
+    var unmuted = false, usingYouTube = false;
+    var vimeo = null, yt = null;
+    var box = document.getElementById("player");
 
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player("player", {
-        host: "https://www.youtube-nocookie.com",
-        videoId: VIDEO,
-        playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, loop: 1, playlist: VIDEO,
-                      modestbranding: 1, iv_load_policy: 3, disablekb: 1 },
-        events: { onReady: start,
-                  onError: function () { location.replace("https://www.youtube.com/watch?v=" + VIDEO); } }
-      });
+    function showUnmute(on) { document.getElementById("unmute").style.display = on ? "block" : "none"; }
+
+    // ---------- Vimeo (primary) ----------
+    function startVimeo() {
+      var f = document.createElement("iframe");
+      f.src = "https://player.vimeo.com/video/" + VIMEO_ID +
+              "?autoplay=0&loop=1&title=0&byline=0&portrait=0&playsinline=1&dnt=1";
+      f.allow = "autoplay; fullscreen; picture-in-picture";
+      box.appendChild(f);
+      vimeo = new Vimeo.Player(f);
+      var ok = false;
+      vimeo.on("error", function () { if (!ok) startYouTube(); });
+      vimeo.ready().then(function () {
+        ok = true;
+        // Try WITH sound first; if the browser blocks it, play muted and wait for a tap.
+        return vimeo.setVolume(1).then(function () { return vimeo.play(); })
+          .then(function () { unmuted = true; })
+          .catch(function () {
+            return vimeo.setVolume(0).then(function () { return vimeo.play(); })
+              .then(function () { showUnmute(true); });
+          });
+      }).catch(function () { if (!ok) startYouTube(); });
+      setTimeout(function () { if (!ok) startYouTube(); }, 7000);
     }
 
-    function start() {
-      // 1) Try to play WITH sound (works if the browser allows it).
-      player.unMute(); player.setVolume(100); player.playVideo();
-      // 2) If the browser blocked it, play muted and wait for the first tap.
-      setTimeout(function () {
-        if (player.getPlayerState() !== YT.PlayerState.PLAYING) {
-          player.mute(); player.playVideo();
-          document.getElementById("unmute").style.display = "block";
-        } else if (!player.isMuted()) {
-          unmuted = true;
-        }
-      }, 900);
+    // ---------- YouTube (fallback; may show an ad) ----------
+    function startYouTube() {
+      if (usingYouTube) return;
+      usingYouTube = true;
+      vimeo = null;
+      box.innerHTML = '<div id="yt"></div>';
+      window.onYouTubeIframeAPIReady = function () {
+        yt = new YT.Player("yt", {
+          host: "https://www.youtube-nocookie.com", videoId: YT_ID,
+          playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, loop: 1, playlist: YT_ID,
+                        modestbranding: 1, iv_load_policy: 3, disablekb: 1 },
+          events: {
+            onReady: function () {
+              yt.unMute(); yt.setVolume(100); yt.playVideo();
+              setTimeout(function () {
+                if (yt.getPlayerState() !== YT.PlayerState.PLAYING) { yt.mute(); yt.playVideo(); showUnmute(true); }
+                else if (!yt.isMuted()) unmuted = true;
+              }, 900);
+            },
+            onError: function () { location.replace(RICK); }
+          }
+        });
+      };
+      var s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.onerror = function () { location.replace(RICK); };
+      document.body.appendChild(s);
     }
 
-    // Every element that would be a link on the real site opens the video on YouTube.
-    var RICK = "https://www.youtube.com/watch?v=" + VIDEO;
+    // ---------- First click/tap/key anywhere turns the sound on ----------
+    function unmute() {
+      // Get out of the way so the player's own controls can be clicked.
+      var sh = document.getElementById("shield"); if (sh) sh.remove();
+      if (unmuted) return;
+      if (vimeo) { unmuted = true; vimeo.setVolume(1).then(function () { return vimeo.play(); }); }
+      else if (yt && yt.unMute) { unmuted = true; yt.unMute(); yt.setVolume(100); yt.playVideo(); }
+      else return;
+      showUnmute(false);
+    }
+    ["click", "touchstart", "keydown"].forEach(function (ev) { document.addEventListener(ev, unmute); });
+
+    // ---------- Every element that would be a link on the real site opens the video ----------
     document.querySelectorAll(".logo, .search, .item, .name b, .avatar, .follow, .tag, .reacts, .counts, .act")
       .forEach(function (el) {
         el.classList.add("rr");
@@ -205,22 +250,8 @@ If you're hiring, let's connect. I promise I won't let you down. 🙌
         el.addEventListener("click", function () { location.href = RICK; });
       });
 
-    // First click/tap/key anywhere on the page turns the sound on.
-    function unmute() {
-      if (!player || !player.unMute) return;
-      // Get out of the way so "Skip ad" etc. can be clicked.
-      var sh = document.getElementById("shield"); if (sh) sh.remove();
-      if (unmuted) return;
-      unmuted = true;
-      player.unMute(); player.setVolume(100); player.playVideo();
-      document.getElementById("unmute").style.display = "none";
-    }
-    ["click", "touchstart", "keydown"].forEach(function (ev) { document.addEventListener(ev, unmute); });
-
-    // If YouTube can't load at all, just go to the video.
-    setTimeout(function () { if (!player || !player.getPlayerState) location.replace("https://www.youtube.com/watch?v=" + VIDEO); }, 8000);
+    if (window.Vimeo && Vimeo.Player) startVimeo(); else startYouTube();
   </script>
-  <script src="https://www.youtube.com/iframe_api"></script>
   <noscript><meta http-equiv="refresh" content="0; url=https://www.youtube.com/watch?v=dQw4w9WgXcQ"></noscript>
 </body>
 </html>
