@@ -91,6 +91,15 @@
       color: var(--muted); font-weight: 600; border-radius: 4px; }
     .act svg { width: 20px; height: 20px; }
 
+    /* Everything that would be clickable on the real site */
+    .rr { cursor: pointer; }
+    .item.rr:hover, .act.rr:hover { color: var(--fg); }
+    .act.rr:hover { background: rgba(0,0,0,.08); }
+    .follow.rr:hover { background: rgba(10,102,194,.1); border-radius: 16px; }
+    .follow { padding: 2px 8px; }
+    b.rr:hover, .tag.rr:hover, .reacts.rr:hover span, .counts.rr:hover { text-decoration: underline; color: var(--blue); }
+    b.rr { font-weight: 600; }
+
     @media (max-width: 760px) {
       .search { width: auto; flex: 1; }
       .search span { display: none; }
@@ -125,7 +134,7 @@
       <div class="author">
         <div class="avatar">RP</div>
         <div>
-          <div class="name">Richard Paul <span>· 2nd</span></div>
+          <div class="name"><b class="rr">Richard Paul</b> <span>· 2nd</span></div>
           <div class="sub">Open to new opportunities | Strategic Partnerships | Ex-RCA Records</div>
           <div class="sub">2h · 🌐</div>
         </div>
@@ -146,7 +155,7 @@ If you're hiring, let's connect. I promise I won't let you down. 🙌
       </div>
       <div class="social">
         <div class="reacts"><b>👍</b><b>❤️</b><b>👏</b><span>1,987</span></div>
-        <div>312 comments · 87 reposts</div>
+        <div class="counts">312 comments · 87 reposts</div>
       </div>
       <div class="actions">
         <div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 11v9H3v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H7"/></svg>Like</div>
@@ -186,6 +195,15 @@ If you're hiring, let's connect. I promise I won't let you down. 🙌
         }
       }, 900);
     }
+
+    // Every element that would be a link on the real site opens the video on YouTube.
+    var RICK = "https://www.youtube.com/watch?v=" + VIDEO;
+    document.querySelectorAll(".logo, .search, .item, .name b, .avatar, .follow, .tag, .reacts, .counts, .act")
+      .forEach(function (el) {
+        el.classList.add("rr");
+        el.setAttribute("role", "link");
+        el.addEventListener("click", function () { location.href = RICK; });
+      });
 
     // First click/tap/key anywhere on the page turns the sound on.
     function unmute() {
