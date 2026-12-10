@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!--
+    ============================================================
+    EDIT THESE (Slack builds its preview from the tags below):
+      - https://lionheart-digital.github.io/career-update           -> https://<github-username>.github.io/<repo-name>
+    deploy.sh fills in https://lionheart-digital.github.io/career-update for you.
+    ============================================================
+  -->
+  <title>Richard Paul on LinkedIn: Some personal news 👀 After a lot of reflection, I'm officially open to new opportunities</title>
+  <meta name="description" content="Some personal news 👀 After a lot of reflection, I've decided it's time for my next chapter. Huge thanks to everyone who's supported me along the way. If you're hiring, let's connect. #OpenToWork #NewChapter #Grateful">
+
+  <!-- Open Graph (Slack, iMessage, Teams, etc.) -->
+  <meta property="og:site_name" content="LinkedIn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Richard Paul on LinkedIn: Some personal news 👀 After a lot of reflection, I'm officially open to new opportunities">
+  <meta property="og:description" content="Some personal news 👀 After a lot of reflection, I've decided it's time for my next chapter. Huge thanks to everyone who's supported me along the way. If you're hiring, let's connect. #OpenToWork #NewChapter #Grateful">
+  <meta property="og:url" content="https://lionheart-digital.github.io/career-update/">
+  <meta property="og:image" content="https://lionheart-digital.github.io/career-update/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+
+  <!-- Twitter card (Slack also reads these) -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Richard Paul on LinkedIn: Some personal news 👀">
+  <meta name="twitter:description" content="After a lot of reflection, I've decided it's time for my next chapter. If you're hiring, let's connect.">
+  <meta name="twitter:image" content="https://lionheart-digital.github.io/career-update/preview.png">
+
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    #player, #player iframe { position: fixed; inset: 0; width: 100vw; height: 100vh; border: 0; }
+    /* Transparent layer over the video: catches the first click/tap so we can unmute. */
+    #shield { position: fixed; inset: 0; z-index: 2; cursor: pointer; }
+    #unmute { position: fixed; z-index: 3; left: 50%; bottom: 32px; transform: translateX(-50%);
+      display: none; padding: 12px 20px; border-radius: 999px; border: 0;
+      background: rgba(0,0,0,.7); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+    #loading { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center;
+      background: #f4f2ee; color: #666; text-align: center; transition: opacity .4s; }
+    .spinner { width: 36px; height: 36px; margin: 0 auto 16px; border-radius: 50%;
+      border: 3px solid rgba(10,102,194,.2); border-top-color: #0a66c2; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading p { margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="player"></div>
+  <div id="shield"></div>
+  <button id="unmute" type="button">🔊 Tap for sound</button>
+  <div id="loading"><div><div class="spinner" aria-hidden="true"></div><p>Loading post…</p></div></div>
+
+  <script>
+    // Link-preview bots (Slackbot etc.) don't run JS, so they only ever see the meta tags.
+    var VIDEO = "dQw4w9WgXcQ";
+    var player, unmuted = false;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player("player", {
+        videoId: VIDEO,
+        playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, loop: 1, playlist: VIDEO,
+                      modestbranding: 1, iv_load_policy: 3, disablekb: 1 },
+        events: { onReady: start, onStateChange: onState,
+                  onError: function () { location.replace("https://www.youtube.com/watch?v=" + VIDEO); } }
+      });
+    }
+
+    function start() {
+      // 1) Try to play WITH sound (works if the browser allows it).
+      player.unMute(); player.setVolume(100); player.playVideo();
+      // 2) If the browser blocked it, play muted and wait for the first tap.
+      setTimeout(function () {
+        if (player.getPlayerState() !== YT.PlayerState.PLAYING) {
+          player.mute(); player.playVideo();
+          document.getElementById("unmute").style.display = "block";
+        } else if (!player.isMuted()) {
+          unmuted = true;
+        }
+      }, 900);
+    }
+
+    function onState(e) {
+      if (e.data === YT.PlayerState.PLAYING) {
+        var l = document.getElementById("loading");
+        l.style.opacity = 0; setTimeout(function () { l.remove(); }, 400);
+      }
+    }
+
+    function unmute() {
+      if (!player || unmuted) return;
+      unmuted = true;
+      player.unMute(); player.setVolume(100); player.playVideo();
+      document.getElementById("unmute").style.display = "none";
+    }
+    ["click", "touchstart", "keydown"].forEach(function (ev) { document.addEventListener(ev, unmute); });
+
+    // If YouTube can't load at all, just go to the video.
+    setTimeout(function () { if (!player || !player.getPlayerState) location.replace("https://www.youtube.com/watch?v=" + VIDEO); }, 8000);
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <noscript><meta http-equiv="refresh" content="0; url=https://www.youtube.com/watch?v=dQw4w9WgXcQ"></noscript>
+</body>
+</html>
