@@ -31,27 +31,131 @@
   <meta name="twitter:image" content="https://lionheart-digital.github.io/career-update/preview.png">
 
   <style>
-    html, body { margin: 0; height: 100%; background: #000; overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    #player, #player iframe { position: fixed; inset: 0; width: 100vw; height: 100vh; border: 0; }
-    /* Transparent layer over the video: catches the first click/tap so we can unmute. */
-    #shield { position: fixed; inset: 0; z-index: 2; cursor: pointer; }
-    #unmute { position: fixed; z-index: 3; left: 50%; bottom: 32px; transform: translateX(-50%);
-      display: none; padding: 12px 20px; border-radius: 999px; border: 0;
-      background: rgba(0,0,0,.7); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
-    #loading { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center;
-      background: #f4f2ee; color: #666; text-align: center; transition: opacity .4s; }
-    .spinner { width: 36px; height: 36px; margin: 0 auto 16px; border-radius: 50%;
-      border: 3px solid rgba(10,102,194,.2); border-top-color: #0a66c2; animation: spin .8s linear infinite; }
+    :root { --bg: #f4f2ee; --card: #fff; --fg: rgba(0,0,0,.9); --muted: rgba(0,0,0,.6);
+            --line: rgba(0,0,0,.08); --blue: #0a66c2; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px; }
+
+    /* ---------- top nav ---------- */
+    .nav { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); }
+    .nav-in { max-width: 1128px; margin: 0 auto; height: 52px; padding: 0 16px;
+      display: flex; align-items: center; gap: 8px; }
+    .logo { width: 34px; height: 34px; border-radius: 4px; background: var(--blue); flex: none; }
+    .search { display: flex; align-items: center; gap: 8px; height: 34px; width: 280px; padding: 0 10px;
+      border-radius: 4px; background: #edf3f8; color: var(--muted); }
+    .search svg { width: 16px; height: 16px; flex: none; }
+    .menu { margin-left: auto; display: flex; height: 100%; }
+    .item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 80px; color: var(--muted); font-size: 12px; gap: 2px; }
+    .item svg { width: 24px; height: 24px; }
+    .item.on { color: var(--fg); box-shadow: inset 0 -2px 0 var(--fg); }
+    .badge { position: absolute; top: 4px; left: 50%; margin-left: 4px; background: #cb112d; color: #fff;
+      font-size: 11px; font-weight: 600; border-radius: 10px; padding: 0 5px; line-height: 16px; }
+    .me { width: 24px; height: 24px; border-radius: 50%; background: #c9d6e3; }
+
+    /* ---------- post ---------- */
+    main { max-width: 555px; margin: 24px auto; padding: 0 16px; }
+    .card { background: var(--card); border-radius: 8px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+    .author { display: flex; gap: 8px; padding: 12px 16px 0; }
+    .avatar { width: 48px; height: 48px; border-radius: 50%; flex: none; display: grid; place-items: center;
+      color: #fff; font-weight: 600; font-size: 18px; background: linear-gradient(135deg, #34618f, #7aa6d1);
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #4b8a3e; }
+    .name { font-weight: 600; font-size: 14px; }
+    .name span { color: var(--muted); font-weight: 400; }
+    .sub { color: var(--muted); font-size: 12px; line-height: 16px; }
+    .follow { margin-left: auto; color: var(--blue); font-weight: 600; font-size: 14px; white-space: nowrap; align-self: flex-start; padding-top: 2px; }
+    .text { padding: 12px 16px; line-height: 20px; white-space: pre-line; }
+    .text .tag { color: var(--blue); font-weight: 600; }
+
+    .video { position: relative; aspect-ratio: 16 / 9; background: #000; }
+    #player, .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .spinner { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,.2); border-top-color: #fff; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    #loading p { margin: 0; }
+    /* Transparent layer over the video: catches the first click/tap so we can unmute. */
+    #shield { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
+    #unmute { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: none; padding: 8px 14px;
+      border-radius: 999px; border: 0; background: rgba(0,0,0,.75); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+    .social { display: flex; justify-content: space-between; padding: 8px 16px; color: var(--muted); font-size: 12px;
+      border-bottom: 1px solid var(--line); margin: 0 0; }
+    .reacts { display: flex; align-items: center; gap: 4px; }
+    .reacts b { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 9px;
+      margin-right: -6px; box-shadow: 0 0 0 1px #fff; }
+    .reacts b:nth-child(1) { background: #378fe9; } .reacts b:nth-child(2) { background: #df704d; } .reacts b:nth-child(3) { background: #6dae4f; }
+    .reacts span { margin-left: 10px; }
+    .actions { display: flex; padding: 4px 8px; }
+    .act { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 4px;
+      color: var(--muted); font-weight: 600; border-radius: 4px; }
+    .act svg { width: 20px; height: 20px; }
+
+    @media (max-width: 760px) {
+      .search { width: auto; flex: 1; }
+      .search span { display: none; }
+      .item { min-width: 48px; } .item .lbl { display: none; }
+      .item.hide-sm { display: none; }
+      main { margin-top: 12px; padding: 0; }
+      .card { border-radius: 0; }
+    }
   </style>
 </head>
 <body>
-  <div id="player"></div>
-  <div id="shield"></div>
-  <button id="unmute" type="button">🔊 Tap for sound</button>
-  <div id="loading"><div><div class="spinner" aria-hidden="true"></div><p>Loading post…</p></div></div>
+  <header class="nav">
+    <div class="nav-in">
+      <div class="logo" aria-hidden="true"></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 20l-5.1-5.1A7.5 7.5 0 1 0 15 16.3l5.1 5.1zM4.5 10a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0z"/></svg>
+        <span>Search</span>
+      </div>
+      <nav class="menu">
+        <div class="item on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3z"/></svg><span class="lbl">Home</span></div>
+        <div class="item hide-sm"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M1.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5zM15.5 20c0-2.2-.7-4-1.9-5.3.9-.5 2-.7 3.4-.7 3 0 5.5 2 5.5 6z"/></svg><span class="lbl">My Network</span></div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a2 2 0 0 1 2 2v2h4a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1h4V5a2 2 0 0 1 2-2zm0 4h6V5H9z"/></svg><span class="lbl">Jobs</span></div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg><span class="lbl">Messaging</span><i class="badge">3</i></div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a6 6 0 0 1 6 6v5l2 4H4l2-4V8a6 6 0 0 1 6-6zm-2.5 17h5a2.5 2.5 0 0 1-5 0z"/></svg><span class="lbl">Notifications</span><i class="badge">12</i></div>
+        <div class="item hide-sm"><div class="me"></div><span class="lbl">Me ▾</span></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <article class="card">
+      <div class="author">
+        <div class="avatar">RP</div>
+        <div>
+          <div class="name">Richard Paul <span>· 2nd</span></div>
+          <div class="sub">Open to new opportunities | Strategic Partnerships | Ex-RCA Records</div>
+          <div class="sub">2h · 🌐</div>
+        </div>
+        <div class="follow">+ Follow</div>
+      </div>
+      <div class="text">Some personal news 👀
+
+After a lot of reflection, I've decided it's time for my next chapter. Huge thanks to everyone who's supported me along the way. I've learned so much and I'm excited for what's next.
+
+If you're hiring, let's connect. I promise I won't let you down. 🙌
+
+<span class="tag">#OpenToWork</span> <span class="tag">#NewChapter</span> <span class="tag">#Grateful</span></div>
+      <div class="video">
+        <div class="spinner" aria-hidden="true"></div>
+        <div id="player"></div>
+        <div id="shield"></div>
+        <button id="unmute" type="button">🔊 Tap for sound</button>
+      </div>
+      <div class="social">
+        <div class="reacts"><b>👍</b><b>❤️</b><b>👏</b><span>1,987</span></div>
+        <div>312 comments · 87 reposts</div>
+      </div>
+      <div class="actions">
+        <div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 11v9H3v-9zM7 11l4-8a2 2 0 0 1 2 2v4h6a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H7"/></svg>Like</div>
+        <div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H9l-5 4z"/></svg>Comment</div>
+        <div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>Repost</div>
+        <div class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l18-8-8 18-2-8z"/></svg>Send</div>
+      </div>
+    </article>
+  </main>
 
   <script>
     // Link-preview bots (Slackbot etc.) don't run JS, so they only ever see the meta tags.
@@ -64,13 +168,12 @@
         videoId: VIDEO,
         playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, loop: 1, playlist: VIDEO,
                       modestbranding: 1, iv_load_policy: 3, disablekb: 1 },
-        events: { onReady: start, onStateChange: onState,
+        events: { onReady: start,
                   onError: function () { location.replace("https://www.youtube.com/watch?v=" + VIDEO); } }
       });
     }
 
     function start() {
-      setTimeout(hideLoading, 300);
       // 1) Try to play WITH sound (works if the browser allows it).
       player.unMute(); player.setVolume(100); player.playVideo();
       // 2) If the browser blocked it, play muted and wait for the first tap.
@@ -84,21 +187,9 @@
       }, 900);
     }
 
-    // YouTube pre-roll ads don't report as PLAYING, so don't wait for that:
-    // drop the loading screen once the player exists (or after 2.5s, whatever happens).
-    function hideLoading() {
-      var l = document.getElementById("loading");
-      if (!l) return;
-      l.style.opacity = 0; setTimeout(function () { l.remove(); }, 400);
-    }
-    setTimeout(hideLoading, 2500);
-
-    function onState(e) {
-      if (e.data === YT.PlayerState.PLAYING) hideLoading();
-    }
-
+    // First click/tap/key anywhere on the page turns the sound on.
     function unmute() {
-      if (!player) return;
+      if (!player || !player.unMute) return;
       // Get out of the way so "Skip ad" etc. can be clicked.
       var sh = document.getElementById("shield"); if (sh) sh.remove();
       if (unmuted) return;
