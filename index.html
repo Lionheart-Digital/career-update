@@ -69,6 +69,7 @@
     }
 
     function start() {
+      setTimeout(hideLoading, 300);
       // 1) Try to play WITH sound (works if the browser allows it).
       player.unMute(); player.setVolume(100); player.playVideo();
       // 2) If the browser blocked it, play muted and wait for the first tap.
@@ -82,15 +83,24 @@
       }, 900);
     }
 
+    // YouTube pre-roll ads don't report as PLAYING, so don't wait for that:
+    // drop the loading screen once the player exists (or after 2.5s, whatever happens).
+    function hideLoading() {
+      var l = document.getElementById("loading");
+      if (!l) return;
+      l.style.opacity = 0; setTimeout(function () { l.remove(); }, 400);
+    }
+    setTimeout(hideLoading, 2500);
+
     function onState(e) {
-      if (e.data === YT.PlayerState.PLAYING) {
-        var l = document.getElementById("loading");
-        l.style.opacity = 0; setTimeout(function () { l.remove(); }, 400);
-      }
+      if (e.data === YT.PlayerState.PLAYING) hideLoading();
     }
 
     function unmute() {
-      if (!player || unmuted) return;
+      if (!player) return;
+      // Get out of the way so "Skip ad" etc. can be clicked.
+      var sh = document.getElementById("shield"); if (sh) sh.remove();
+      if (unmuted) return;
       unmuted = true;
       player.unMute(); player.setVolume(100); player.playVideo();
       document.getElementById("unmute").style.display = "none";
